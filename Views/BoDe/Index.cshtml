@@ -1,0 +1,268 @@
+@{
+    ViewData["Title"] = "Nhập bộ đề";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/GiangVien"><i class="bi bi-house"></i> Trang chủ</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/BoDe"><i class="bi bi-file-earmark-text"></i> Nhập đề</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/DangKyThi"><i class="bi bi-calendar-check"></i> Đăng ký thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BaoCao/BangDiem"><i class="bi bi-table"></i> Bảng điểm</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-file-earmark-text"></i> Nhập bộ đề thi trắc nghiệm</h2>
+    <hr />
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-plus-circle"></i> Thêm/Sửa câu hỏi</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/BoDe/Insert" id="formBoDe">
+                <input type="hidden" id="caTH" name="caTH" />
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Môn học</label>
+                        <select class="form-select" id="maMH" name="maMH" required>
+                            <option value="">-- Chọn môn học --</option>
+                            @if (ViewBag.MonHoc != null)
+                            {
+                                foreach (System.Data.DataRow row in ViewBag.MonHoc.Rows)
+                                {
+                                    <option value="@row["MAMH"]">@row["TENMH"]</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Trình độ</label>
+                        <select class="form-select" id="trinhDo" name="trinhDo" required>
+                            <option value="">-- Chọn trình độ --</option>
+                            <option value="A">A - Dễ</option>
+                            <option value="B">B - Trung bình</option>
+                            <option value="C">C - Khó</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Nội dung câu hỏi</label>
+                        <textarea class="form-control" id="noiDung" name="noiDung" rows="3" required></textarea>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Đáp án A</label>
+                        <input type="text" class="form-control" id="a" name="a" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Đáp án B</label>
+                        <input type="text" class="form-control" id="b" name="b" required />
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Đáp án C</label>
+                        <input type="text" class="form-control" id="c" name="c" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Đáp án D</label>
+                        <input type="text" class="form-control" id="d" name="d" required />
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Đáp án đúng</label>
+                        <select class="form-select" id="dapAn" name="dapAn" required>
+                            <option value="">-- Chọn đáp án đúng --</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <button type="button" class="btn btn-primary" onclick="themMoi()">
+                            <i class="bi bi-plus"></i> Thêm
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="capNhat()">
+                            <i class="bi bi-save"></i> Cập nhật
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="xoa()">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="phucHoi()">
+                            <i class="bi bi-arrow-counterclockwise"></i> Phục hồi
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="reload()">
+                            <i class="bi bi-arrow-repeat"></i> Reload
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5><i class="bi bi-list"></i> Danh sách câu hỏi của bạn</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Câu TH</th>
+                            <th>Môn học</th>
+                            <th>Trình độ</th>
+                            <th>Nội dung</th>
+                            <th>Đáp án</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.BoDe != null)
+                        {
+                            foreach (System.Data.DataRow row in ViewBag.BoDe.Rows)
+                            {
+                                <tr>
+                                    <td>@row["CAUHOI"]</td>
+                                    <td>@row["MAMH"]</td>
+                                    <td>@row["TRINHDO"]</td>
+                                    <td>@row["NOIDUNG"]</td>
+                                    <td>@row["DAP_AN"]</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick='chon(@row["CAUHOI"], "@row["MAMH"]", "@row["TRINHDO"]", "@row["NOIDUNG"]", "@row["A"]", "@row["B"]", "@row["C"]", "@row["D"]", "@row["DAP_AN"]")'>
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function themMoi() {
+            if (!kiemTraDuLieu()) return;
+            
+            var form = document.getElementById('formBoDe');
+            form.action = '/BoDe/Insert';
+            form.submit();
+        }
+
+        function capNhat() {
+            var caTH = document.getElementById('caTH').value;
+            
+            if (!caTH) {
+                alert('Vui lòng chọn câu hỏi cần cập nhật!');
+                return;
+            }
+            
+            if (!kiemTraDuLieu()) return;
+            
+            var form = document.getElementById('formBoDe');
+            form.action = '/BoDe/Update';
+            form.submit();
+        }
+
+        function xoa() {
+            var caTH = document.getElementById('caTH').value;
+            
+            if (!caTH) {
+                alert('Vui lòng chọn câu hỏi cần xóa!');
+                return;
+            }
+
+            if (confirm('Bạn có chắc chắn muốn xóa câu hỏi này?')) {
+                var form = document.getElementById('formBoDe');
+                form.action = '/BoDe/Delete';
+                form.submit();
+            }
+        }
+
+        function chon(caTH, maMH, trinhDo, noiDung, a, b, c, d, dapAn) {
+            document.getElementById('caTH').value = caTH;
+            document.getElementById('maMH').value = maMH;
+            document.getElementById('trinhDo').value = trinhDo;
+            document.getElementById('noiDung').value = noiDung;
+            document.getElementById('a').value = a;
+            document.getElementById('b').value = b;
+            document.getElementById('c').value = c;
+            document.getElementById('d').value = d;
+            document.getElementById('dapAn').value = dapAn;
+        }
+
+        function phucHoi() {
+            document.getElementById('caTH').value = '';
+            document.getElementById('maMH').value = '';
+            document.getElementById('trinhDo').value = '';
+            document.getElementById('noiDung').value = '';
+            document.getElementById('a').value = '';
+            document.getElementById('b').value = '';
+            document.getElementById('c').value = '';
+            document.getElementById('d').value = '';
+            document.getElementById('dapAn').value = '';
+        }
+
+        function reload() {
+            location.reload();
+        }
+
+        function kiemTraDuLieu() {
+            var maMH = document.getElementById('maMH').value;
+            var trinhDo = document.getElementById('trinhDo').value;
+            var noiDung = document.getElementById('noiDung').value;
+            var a = document.getElementById('a').value;
+            var b = document.getElementById('b').value;
+            var c = document.getElementById('c').value;
+            var d = document.getElementById('d').value;
+            var dapAn = document.getElementById('dapAn').value;
+            
+            if (!maMH || !trinhDo || !noiDung || !a || !b || !c || !d || !dapAn) {
+                alert('Vui lòng nhập đầy đủ thông tin!');
+                return false;
+            }
+            return true;
+        }
+    </script>
+}

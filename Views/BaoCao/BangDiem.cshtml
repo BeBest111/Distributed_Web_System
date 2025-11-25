@@ -1,0 +1,161 @@
+@{
+    ViewData["Title"] = "Bảng điểm";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/GiangVien"><i class="bi bi-house"></i> Trang chủ</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BoDe"><i class="bi bi-file-earmark-text"></i> Nhập đề</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/DangKyThi"><i class="bi bi-calendar-check"></i> Đăng ký thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/BaoCao/BangDiem"><i class="bi bi-table"></i> Bảng điểm</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BaoCao/DanhSachDangKy"><i class="bi bi-file-text"></i> DS Đăng ký thi</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-table"></i> BẢNG ĐIỂM MÔN HỌC</h2>
+    <hr />
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-funnel"></i> Lọc bảng điểm</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Lớp</label>
+                    <select class="form-select" id="maLop">
+                        <option value="">-- Chọn lớp --</option>
+                        @if (ViewBag.Lop != null)
+                        {
+                            foreach (System.Data.DataRow row in ViewBag.Lop.Rows)
+                            {
+                                <option value="@row["MALOP"]">@row["TENLOP"]</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Môn học</label>
+                    <select class="form-select" id="maMH">
+                        <option value="">-- Chọn môn học --</option>
+                        @if (ViewBag.MonHoc != null)
+                        {
+                            foreach (System.Data.DataRow row in ViewBag.MonHoc.Rows)
+                            {
+                                <option value="@row["MAMH"]">@row["TENMH"]</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Lần thi</label>
+                    <input type="number" class="form-control" id="lanThi" min="1" value="1" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="button" class="btn btn-success form-control" onclick="xemBangDiem()">
+                        <i class="bi bi-search"></i> Xem
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="bangDiemContainer" style="display:none;">
+        <div class="card-header bg-info text-white">
+            <h5><i class="bi bi-clipboard-data"></i> Kết quả thi</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered" id="tableBangDiem">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>STT</th>
+                            <th>MASV</th>
+                            <th>HỌ</th>
+                            <th>TÊN</th>
+                            <th>ĐIỂM</th>
+                            <th>ĐIỂM CHỮ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyBangDiem">
+                    </tbody>
+                    <tfoot class="table-secondary">
+                        <tr>
+                            <td colspan="4" class="text-end"><strong>Tổng số sinh viên:</strong></td>
+                            <td colspan="2" id="tongSV">0</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="text-end"><strong>Điểm trung bình:</strong></td>
+                            <td colspan="2" id="diemTB">0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function xemBangDiem() {
+            var maLop = $('#maLop').val();
+            var maMH = $('#maMH').val();
+            var lanThi = $('#lanThi').val();
+
+            if (!maLop || !maMH || !lanThi) {
+                alert('Vui lòng chọn đầy đủ thông tin!');
+                return;
+            }
+
+            $.get('/BaoCao/GetBangDiem', { maLop: maLop, maMH: maMH, lanThi: lanThi }, function(result) {
+                if (result.success) {
+                    if (result.data.length > 0) {
+                        hienThiBangDiem(result.data);
+                        $('#bangDiemContainer').show();
+                    } else {
+                        alert('Không có dữ liệu bảng điểm!');
+                        $('#bangDiemContainer').hide();
+                    }
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            });
+        }
+
+        function hienThiBangDiem(data) {
+            var html = '';
+            var tongDiem = 0;
+            
+            for (var i = 0; i < data.length; i++) {
+                var item = data[i];
+                tongDiem += parseFloat(item.diem);
+                
+                html += '<tr>';
+                html += '<td>' + item.stt + '</td>';
+                html += '<td>' + item.masv + '</td>';
+                html += '<td>' + item.ho + '</td>';
+                html += '<td>' + item.ten + '</td>';
+                html += '<td class="text-center"><strong>' + item.diem + '</strong></td>';
+                html += '<td class="text-center"><span class="badge bg-primary">' + item.diemchu + '</span></td>';
+                html += '</tr>';
+            }
+            
+            $('#bodyBangDiem').html(html);
+            $('#tongSV').text(data.length);
+            $('#diemTB').text((tongDiem / data.length).toFixed(2));
+        }
+    </script>
+}

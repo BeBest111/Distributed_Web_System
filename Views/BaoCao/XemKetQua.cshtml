@@ -1,0 +1,138 @@
+@{
+    ViewData["Title"] = "Xem kết quả thi";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/SinhVien"><i class="bi bi-house"></i> Trang chủ</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/Thi"><i class="bi bi-pencil-square"></i> Thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/BaoCao/XemKetQua"><i class="bi bi-file-earmark-text"></i> Xem kết quả</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-file-earmark-text"></i> XEM KẾT QUẢ THI</h2>
+    <hr />
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-search"></i> Tìm kiếm bài thi</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Môn học</label>
+                    <select class="form-select" id="maMH">
+                        <option value="">-- Chọn môn học --</option>
+                        @if (ViewBag.MonHoc != null)
+                        {
+                            foreach (System.Data.DataRow row in ViewBag.MonHoc.Rows)
+                            {
+                                <option value="@row["MAMH"]">@row["TENMH"]</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Lần thi</label>
+                    <input type="number" class="form-control" id="lanThi" min="1" value="1" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="button" class="btn btn-success form-control" onclick="xemKetQua()">
+                        <i class="bi bi-search"></i> Xem
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="ketQuaContainer" style="display:none;">
+        <div class="card-header bg-info text-white">
+            <h5><i class="bi bi-clipboard-check"></i> Chi tiết bài thi</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered" id="tableKetQua">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>STT</th>
+                            <th>Câu số</th>
+                            <th>Nội dung</th>
+                            <th>Các lựa chọn</th>
+                            <th>Đáp án</th>
+                            <th>Đã chọn</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyKetQua">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function xemKetQua() {
+            var maMH = $('#maMH').val();
+            var lanThi = $('#lanThi').val();
+
+            if (!maMH || !lanThi) {
+                alert('Vui lòng chọn môn học và lần thi!');
+                return;
+            }
+
+            $.get('/BaoCao/GetChiTietBaiThi', { maMH: maMH, lanThi: lanThi }, function(result) {
+                if (result.success) {
+                    if (result.data.length > 0) {
+                        hienThiKetQua(result.data);
+                        $('#ketQuaContainer').show();
+                    } else {
+                        alert('Không tìm thấy kết quả thi!');
+                        $('#ketQuaContainer').hide();
+                    }
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            });
+        }
+
+        function hienThiKetQua(data) {
+            var html = '';
+            for (var i = 0; i < data.length; i++) {
+                var item = data[i];
+                var dung = (item.daduNG == item.daP_AN);
+                var rowClass = dung ? 'table-success' : 'table-danger';
+
+                html += '<tr class="' + rowClass + '">';
+                html += '<td>' + item.stT + '</td>';
+                html += '<td>' + item.catH + '</td>';
+                html += '<td>' + item.noidUNG + '</td>';
+                html += '<td>';
+                html += 'A. ' + item.a + '<br>';
+                html += 'B. ' + item.b + '<br>';
+                html += 'C. ' + item.c + '<br>';
+                html += 'D. ' + item.d;
+                html += '</td>';
+                html += '<td class="text-center"><span class="badge bg-success">' + item.daP_AN + '</span></td>';
+                html += '<td class="text-center">';
+                if (item.daduNG) {
+                    html += '<span class="badge ' + (dung ? 'bg-success' : 'bg-danger') + '">' + item.daduNG + '</span>';
+                } else {
+                    html += '<span class="badge bg-secondary">Chưa chọn</span>';
+                }
+                html += '</td>';
+                html += '</tr>';
+            }
+            $('#bodyKetQua').html(html);
+        }
+    </script>
+}

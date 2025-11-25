@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "Quản lý Môn học";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/MonHoc"><i class="bi bi-book"></i> Môn học</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/KhoaLop"><i class="bi bi-building"></i> Khoa - Lớp</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/SinhVien"><i class="bi bi-people"></i> Sinh viên</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/GiangVien"><i class="bi bi-person-badge"></i> Giảng viên</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-book"></i> Quản lý Môn học</h2>
+    <hr />
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-plus-circle"></i> Thêm/Sửa Môn học</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/MonHoc/Insert" id="formMonHoc">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Mã môn học</label>
+                        <input type="text" class="form-control" name="maMH" id="maMH" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tên môn học</label>
+                        <input type="text" class="form-control" name="tenMH" id="tenMH" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus"></i> Thêm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        <button type="button" class="btn btn-success" onclick="capNhat()">
+                            <i class="bi bi-save"></i> Cập nhật
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="xoa()">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="phucHoi()">
+                            <i class="bi bi-arrow-counterclockwise"></i> Phục hồi
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="reload()">
+                            <i class="bi bi-arrow-repeat"></i> Reload
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5><i class="bi bi-list"></i> Danh sách Môn học</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped table-hover" id="tableMonHoc">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã MH</th>
+                        <th>Tên môn học</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.MonHoc != null)
+                    {
+                        foreach (System.Data.DataRow row in ViewBag.MonHoc.Rows)
+                        {
+                            <tr>
+                                <td>@row["MAMH"]</td>
+                                <td>@row["TENMH"]</td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="chon('@row["MAMH"]', '@row["TENMH"]')">
+                                        <i class="bi bi-pencil"></i> Chọn
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function capNhat() {
+            var maMH = document.getElementById('maMH').value;
+            var tenMH = document.getElementById('tenMH').value;
+            
+            if (!maMH || !tenMH) {
+                alert('Vui lòng nhập đầy đủ thông tin!');
+                return;
+            }
+
+            var form = document.getElementById('formMonHoc');
+            form.action = '/MonHoc/Update';
+            form.submit();
+        }
+
+        function xoa() {
+            var maMH = document.getElementById('maMH').value;
+            
+            if (!maMH) {
+                alert('Vui lòng chọn môn học cần xóa!');
+                return;
+            }
+
+            if (confirm('Bạn có chắc chắn muốn xóa môn học này?')) {
+                var form = document.getElementById('formMonHoc');
+                form.action = '/MonHoc/Delete';
+                form.submit();
+            }
+        }
+
+        function chon(maMH, tenMH) {
+            document.getElementById('maMH').value = maMH;
+            document.getElementById('tenMH').value = tenMH;
+        }
+
+        function phucHoi() {
+            document.getElementById('maMH').value = '';
+            document.getElementById('tenMH').value = '';
+            var form = document.getElementById('formMonHoc');
+            form.action = '/MonHoc/Insert';
+        }
+
+        function reload() {
+            location.reload();
+        }
+    </script>
+}

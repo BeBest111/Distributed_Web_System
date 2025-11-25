@@ -1,0 +1,141 @@
+@{
+    ViewData["Title"] = "Trang quản trị";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HỆ THỐNG THI TRẮC NGHIỆM</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-shield-check"></i> QUẢN TRỊ HỆ THỐNG
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text text-white me-3">
+                    <i class="bi bi-person-circle"></i> @ViewBag.Username
+                    @if (ViewBag.VaiTro == "TRUSOCHINH")
+                    {
+                        <span class="badge bg-danger">TRỤ SỞ CHÍNH</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-info">QUẢN LÝ @ViewBag.CoSo</span>
+                    }
+                </span>
+                <a href="/Login/Logout" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <h4><i class="bi bi-info-circle"></i> Chào mừng đến trang Quản trị!</h4>
+                    <p class="mb-0">
+                        @if (ViewBag.VaiTro == "TRUSOCHINH")
+                        {
+                            <text><strong>Quyền truy cập:</strong> Xem và quản lý tất cả dữ liệu của Cơ sở 1 và Cơ sở 2</text>
+                        }
+                        else
+                        {
+                            <text><strong>Quyền truy cập:</strong> Xem và quản lý dữ liệu của @ViewBag.CoSo</text>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Quản lý Môn học -->
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-book" style="font-size: 3rem; color: #0d6efd;"></i>
+                        <h5 class="card-title mt-3">Quản lý Môn học</h5>
+                        <a href="/MonHoc" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle"></i> Truy cập
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Khoa - Lớp -->
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-building" style="font-size: 3rem; color: #198754;"></i>
+                        <h5 class="card-title mt-3">Quản lý Khoa - Lớp</h5>
+                        <a href="/KhoaLop" class="btn btn-success">
+                            <i class="bi bi-arrow-right-circle"></i> Truy cập
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Sinh viên -->
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people" style="font-size: 3rem; color: #ffc107;"></i>
+                        <h5 class="card-title mt-3">Quản lý Sinh viên</h5>
+                        <a href="/SinhVien" class="btn btn-warning">
+                            <i class="bi bi-arrow-right-circle"></i> Truy cập
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Giảng viên -->
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-person-badge" style="font-size: 3rem; color: #dc3545;"></i>
+                        <h5 class="card-title mt-3">Quản lý Giảng viên</h5>
+                        <a href="/GiangVien" class="btn btn-danger">
+                            <i class="bi bi-arrow-right-circle"></i> Truy cập
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Bộ đề -->
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: #0dcaf0;"></i>
+                        <h5 class="card-title mt-3">Quản lý Bộ đề</h5>
+                        <a href="/BoDe" class="btn btn-info">
+                            <i class="bi bi-arrow-right-circle"></i> Truy cập
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Báo cáo -->
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-bar-chart" style="font-size: 3rem; color: #6610f2;"></i>
+                        <h5 class="card-title mt-3">Báo cáo thống kê</h5>
+                        <a href="/BaoCao" class="btn btn-secondary">
+                            <i class="bi bi-arrow-right-circle"></i> Truy cập
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

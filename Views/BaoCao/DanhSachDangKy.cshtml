@@ -1,0 +1,227 @@
+@{
+    ViewData["Title"] = "Danh sách đăng ký thi";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" href="/GiangVien"><i class="bi bi-house"></i> Trang chủ</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BoDe"><i class="bi bi-file-earmark-text"></i> Nhập đề</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/DangKyThi"><i class="bi bi-calendar-check"></i> Đăng ký thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BaoCao/BangDiem"><i class="bi bi-table"></i> Bảng điểm</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="/BaoCao/DanhSachDangKy"><i class="bi bi-file-text"></i> DS Đăng ký thi</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-file-text"></i> DANH SÁCH ĐĂNG KÝ THI TRẮC NGHIỆM</h2>
+    <hr />
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-funnel"></i> Chọn khoảng thời gian</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" class="form-control" id="tuNgay" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" class="form-control" id="denNgay" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="button" class="btn btn-success form-control" onclick="xemBaoCao()">
+                        <i class="bi bi-search"></i> Xem báo cáo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="baoCaoContainer" style="display:none;">
+        <div class="card-header bg-info text-white">
+            <h5 id="tieuDe"><i class="bi bi-clipboard-data"></i> DANH SÁCH ĐĂNG KÝ THI TRẮC NGHIỆM</h5>
+            <p class="mb-0" id="khoangThoiGian"></p>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered" id="tableBaoCao">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>STT</th>
+                            <th>TÊN LỚP</th>
+                            <th>TÊN MÔN HỌC</th>
+                            <th>GIẢNG VIÊN ĐĂNG KÝ</th>
+                            <th>SỐ CÂU THI</th>
+                            <th>LẦN THI</th>
+                            <th>NGÀY THI</th>
+                            <th>ĐÃ THI (X)</th>
+                            <th>GHI CHÚ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyBaoCao">
+                    </tbody>
+                    <tfoot class="table-secondary">
+                        <tr>
+                            <td colspan="8" class="text-end"><strong>Tổng cộng số lượt đăng ký:</strong></td>
+                            <td><strong id="tongLuot">0</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="text-end mt-3">
+                <button class="btn btn-primary" onclick="window.print()">
+                    <i class="bi bi-printer"></i> In báo cáo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Set default dates
+        $(document).ready(function() {
+            var today = new Date();
+            var firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            $('#tuNgay').val(firstDay.toISOString().split('T')[0]);
+            $('#denNgay').val(today.toISOString().split('T')[0]);
+        });
+
+        function xemBaoCao() {
+            var tuNgay = $('#tuNgay').val();
+            var denNgay = $('#denNgay').val();
+
+            if (!tuNgay || !denNgay) {
+                alert('Vui lòng chọn khoảng thời gian!');
+                return;
+            }
+
+            if (new Date(tuNgay) > new Date(denNgay)) {
+                alert('Ngày bắt đầu phải nhỏ hơn ngày kết thúc!');
+                return;
+            }
+
+            $.get('/BaoCao/GetDanhSachDangKy', { tuNgay: tuNgay, denNgay: denNgay }, function(result) {
+                if (result.success) {
+                    if (result.isAdmin) {
+                        // Admin xem cả 2 cơ sở
+                        if (result.dataCS1.length > 0 || result.dataCS2.length > 0) {
+                            hienThiBaoCaoAdmin(result.dataCS1, result.dataCS2, tuNgay, denNgay);
+                            $('#baoCaoContainer').show();
+                        } else {
+                            alert('Không có dữ liệu trong khoảng thời gian này!');
+                            $('#baoCaoContainer').hide();
+                        }
+                    } else {
+                        // Cơ sở riêng
+                        if (result.data.length > 0) {
+                            hienThiBaoCao(result.data, tuNgay, denNgay, result.coSo);
+                            $('#baoCaoContainer').show();
+                        } else {
+                            alert('Không có dữ liệu trong khoảng thời gian này!');
+                            $('#baoCaoContainer').hide();
+                        }
+                    }
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            });
+        }
+
+        function hienThiBaoCao(data, tuNgay, denNgay, coSo) {
+            var html = '';
+            
+            // Format dates
+            var tuNgayFormatted = new Date(tuNgay).toLocaleDateString('vi-VN');
+            var denNgayFormatted = new Date(denNgay).toLocaleDateString('vi-VN');
+            
+            $('#tieuDe').html('<i class="bi bi-clipboard-data"></i> DANH SÁCH ĐĂNG KÝ THI TRẮC NGHIỆM CƠ SỞ ' + (coSo === 'CS1' ? '1' : '2'));
+            $('#khoangThoiGian').text('TỪ NGÀY ' + tuNgayFormatted + ' ĐẾN NGÀY ' + denNgayFormatted);
+            
+            for (var i = 0; i < data.length; i++) {
+                var item = data[i];
+                
+                html += '<tr>';
+                html += '<td>' + (i + 1) + '</td>';
+                html += '<td>' + item.tenlop + '</td>';
+                html += '<td>' + item.tenmh + '</td>';
+                html += '<td>' + item.giangvien + '</td>';
+                html += '<td class="text-center">' + item.socauthi + '</td>';
+                html += '<td class="text-center">' + item.lan + '</td>';
+                html += '<td class="text-center">' + item.ngaythi + '</td>';
+                html += '<td class="text-center"><strong>' + item.dathi + '</strong></td>';
+                html += '<td>' + item.ghichu + '</td>';
+                html += '</tr>';
+            }
+            
+            $('#bodyBaoCao').html(html);
+            $('#tongLuot').text(data.length);
+        }
+
+        function hienThiBaoCaoAdmin(dataCS1, dataCS2, tuNgay, denNgay) {
+            var html = '';
+            
+            // Format dates
+            var tuNgayFormatted = new Date(tuNgay).toLocaleDateString('vi-VN');
+            var denNgayFormatted = new Date(denNgay).toLocaleDateString('vi-VN');
+            
+            $('#tieuDe').html('<i class="bi bi-clipboard-data"></i> DANH SÁCH ĐĂNG KÝ THI TRẮC NGHIỆM CẢ 2 CƠ SỞ');
+            $('#khoangThoiGian').text('TỪ NGÀY ' + tuNgayFormatted + ' ĐẾN NGÀY ' + denNgayFormatted);
+            
+            // Hiển thị dữ liệu CS1
+            if (dataCS1.length > 0) {
+                html += '<tr class="table-primary"><td colspan="9"><strong>CƠ SỞ 1</strong></td></tr>';
+                for (var i = 0; i < dataCS1.length; i++) {
+                    var item = dataCS1[i];
+                    html += '<tr>';
+                    html += '<td>' + (i + 1) + '</td>';
+                    html += '<td>' + item.tenlop + '</td>';
+                    html += '<td>' + item.tenmh + '</td>';
+                    html += '<td>' + item.giangvien + '</td>';
+                    html += '<td class="text-center">' + item.socauthi + '</td>';
+                    html += '<td class="text-center">' + item.lan + '</td>';
+                    html += '<td class="text-center">' + item.ngaythi + '</td>';
+                    html += '<td class="text-center"><strong>' + item.dathi + '</strong></td>';
+                    html += '<td>' + item.ghichu + '</td>';
+                    html += '</tr>';
+                }
+            }
+            
+            // Hiển thị dữ liệu CS2
+            if (dataCS2.length > 0) {
+                html += '<tr class="table-success"><td colspan="9"><strong>CƠ SỞ 2</strong></td></tr>';
+                for (var i = 0; i < dataCS2.length; i++) {
+                    var item = dataCS2[i];
+                    html += '<tr>';
+                    html += '<td>' + (i + 1) + '</td>';
+                    html += '<td>' + item.tenlop + '</td>';
+                    html += '<td>' + item.tenmh + '</td>';
+                    html += '<td>' + item.giangvien + '</td>';
+                    html += '<td class="text-center">' + item.socauthi + '</td>';
+                    html += '<td class="text-center">' + item.lan + '</td>';
+                    html += '<td class="text-center">' + item.ngaythi + '</td>';
+                    html += '<td class="text-center"><strong>' + item.dathi + '</strong></td>';
+                    html += '<td>' + item.ghichu + '</td>';
+                    html += '</tr>';
+                }
+            }
+            
+            $('#bodyBaoCao').html(html);
+            $('#tongLuot').text(dataCS1.length + dataCS2.length);
+        }
+    </script>
+}

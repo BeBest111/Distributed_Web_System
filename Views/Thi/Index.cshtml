@@ -1,0 +1,262 @@
+@{
+    ViewData["Title"] = "Bắt đầu thi";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link active" href="/Thi"><i class="bi bi-pencil-square"></i> Thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BaoCao/XemKetQua"><i class="bi bi-file-earmark-text"></i> Xem kết quả</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-pencil-square"></i> BẮT ĐẦU THI TRẮC NGHIỆM</h2>
+    <hr />
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="bi bi-person"></i> Thông tin sinh viên</h5>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.SinhVien != null && ViewBag.SinhVien.Rows.Count > 0)
+            {
+                var sv = ViewBag.SinhVien.Rows[0];
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Mã sinh viên:</strong> @sv["MASV"]</p>
+                        <p><strong>Họ tên:</strong> @sv["HO"] @sv["TEN"]</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Lớp:</strong> @sv["MALOP"]</p>
+                        <p><strong>Ngày sinh:</strong> @Convert.ToDateTime(sv["NGAYSINH"]).ToString("dd/MM/yyyy")</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5><i class="bi bi-info-circle"></i> Chọn thông tin thi</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Môn học</label>
+                    <select class="form-select" id="maMH">
+                        <option value="">-- Chọn môn học --</option>
+                        @if (ViewBag.MonHoc != null)
+                        {
+                            foreach (System.Data.DataRow row in ViewBag.MonHoc.Rows)
+                            {
+                                <option value="@row["MAMH"]">@row["TENMH"]</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Ngày thi</label>
+                    <input type="date" class="form-control" id="ngayThi" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="button" class="btn btn-info form-control" onclick="layThongTinThi()">
+                        <i class="bi bi-search"></i> Lấy thông tin thi
+                    </button>
+                </div>
+            </div>
+            <div class="row mt-3" id="thongTinThi" style="display:none;">
+                <div class="col-md-3">
+                    <label class="form-label">Trình độ</label>
+                    <input type="text" class="form-control" id="trinhDo" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Lần thi</label>
+                    <input type="number" class="form-control" id="lanThi" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Số câu</label>
+                    <input type="number" class="form-control" id="soCau" readonly />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Thời gian (phút)</label>
+                    <input type="number" class="form-control" id="thoiGian" readonly />
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12 text-center">
+                    <button type="button" class="btn btn-success btn-lg" onclick="batDauThi()">
+                        <i class="bi bi-play-circle"></i> BẮT ĐẦU THI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="deThi" style="display:none;">
+        <div class="card-header bg-warning text-dark">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-file-earmark-text"></i> ĐỀ THI TRẮC NGHIỆM</h5>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h5><i class="bi bi-clock"></i> Thời gian còn lại: <span id="timer" class="text-danger"></span></h5>
+                </div>
+            </div>
+        </div>
+        <div class="card-body" id="cauHoiContainer">
+            <!-- Câu hỏi sẽ được load ở đây -->
+        </div>
+        <div class="card-footer text-center">
+            <button type="button" class="btn btn-primary btn-lg" onclick="nopBai()">
+                <i class="bi bi-check-circle"></i> NỘP BÀI
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var timeLeft = 0;
+        var timerInterval = null;
+        var cauHoiData = [];
+
+        function layThongTinThi() {
+            var maMH = $('#maMH').val();
+            var ngayThi = $('#ngayThi').val();
+
+            if (!maMH || !ngayThi) {
+                alert('Vui lòng chọn môn học và ngày thi!');
+                return;
+            }
+
+            $.get('/Thi/GetThongTinThi', { maMH: maMH, ngayThi: ngayThi }, function(result) {
+                if (result.success) {
+                    if (result.data.length > 0) {
+                        var info = result.data[0];
+                        $('#trinhDo').val(info.trinhdo);
+                        $('#lanThi').val(info.lan);
+                        $('#soCau').val(info.socauthi);
+                        $('#thoiGian').val(info.thoigian);
+                        $('#thongTinThi').show();
+                    } else {
+                        alert('Không tìm thấy thông tin đăng ký thi!');
+                    }
+                } else {
+                    alert(result.message);
+                }
+            });
+        }
+
+        function batDauThi() {
+            var maMH = $('#maMH').val();
+            var trinhDo = $('#trinhDo').val();
+            var lanThi = $('#lanThi').val();
+            var soCau = $('#soCau').val();
+            var thoiGian = $('#thoiGian').val();
+
+            if (!trinhDo) {
+                alert('Vui lòng lấy thông tin thi trước!');
+                return;
+            }
+
+            $.post('/Thi/BatDauThi', { 
+                maMH: maMH, 
+                trinhDo: trinhDo, 
+                lanThi: lanThi, 
+                soCau: soCau 
+            }, function(result) {
+                if (result.success) {
+                    cauHoiData = result.data;
+                    hienThiCauHoi();
+                    batDauDemGio(parseInt(thoiGian));
+                    $('#deThi').show();
+                    $('html, body').animate({ scrollTop: $('#deThi').offset().top }, 500);
+                } else {
+                    alert(result.message);
+                }
+            });
+        }
+
+        function hienThiCauHoi() {
+            var html = '';
+            for (var i = 0; i < cauHoiData.length; i++) {
+                var cau = cauHoiData[i];
+                html += '<div class="card mb-3">';
+                html += '<div class="card-header"><strong>Câu ' + (i + 1) + ':</strong> ' + cau.noidUNG + '</div>';
+                html += '<div class="card-body">';
+                html += '<div class="form-check">';
+                html += '<input class="form-check-input" type="radio" name="cau' + i + '" value="A" id="cau' + i + 'A">';
+                html += '<label class="form-check-label" for="cau' + i + 'A">A. ' + cau.a + '</label>';
+                html += '</div>';
+                html += '<div class="form-check">';
+                html += '<input class="form-check-input" type="radio" name="cau' + i + '" value="B" id="cau' + i + 'B">';
+                html += '<label class="form-check-label" for="cau' + i + 'B">B. ' + cau.b + '</label>';
+                html += '</div>';
+                html += '<div class="form-check">';
+                html += '<input class="form-check-input" type="radio" name="cau' + i + '" value="C" id="cau' + i + 'C">';
+                html += '<label class="form-check-label" for="cau' + i + 'C">C. ' + cau.c + '</label>';
+                html += '</div>';
+                html += '<div class="form-check">';
+                html += '<input class="form-check-input" type="radio" name="cau' + i + '" value="D" id="cau' + i + 'D">';
+                html += '<label class="form-check-label" for="cau' + i + 'D">D. ' + cau.d + '</label>';
+                html += '</div>';
+                html += '</div></div>';
+            }
+            $('#cauHoiContainer').html(html);
+        }
+
+        function batDauDemGio(phut) {
+            timeLeft = phut * 60;
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                var minutes = Math.floor(timeLeft / 60);
+                var seconds = timeLeft % 60;
+                $('#timer').text(minutes + ':' + (seconds < 10 ? '0' : '') + seconds);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Hết giờ! Bài thi sẽ được nộp tự động.');
+                    nopBai();
+                }
+            }, 1000);
+        }
+
+        function nopBai() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            var cauTraLoi = '';
+            for (var i = 0; i < cauHoiData.length; i++) {
+                var cau = cauHoiData[i];
+                var traLoi = $('input[name="cau' + i + '"]:checked').val();
+                if (!traLoi) traLoi = '';
+                
+                if (cauTraLoi) cauTraLoi += ',';
+                cauTraLoi += cau.cauhoi + ':' + traLoi;
+            }
+
+            var maMH = $('#maMH').val();
+            var lanThi = $('#lanThi').val();
+
+            $.post('/Thi/NopBai', {
+                maMH: maMH,
+                lanThi: lanThi,
+                cauTraLoi: cauTraLoi
+            }, function(result) {
+                if (result.success) {
+                    alert('Nộp bài thành công!\n\nĐiểm của bạn: ' + result.diem + '\nSố câu đúng: ' + result.soCauDung + '/' + result.tongSoCau);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            });
+        }
+    </script>
+}

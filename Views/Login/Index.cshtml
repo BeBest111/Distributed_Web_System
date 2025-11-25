@@ -1,0 +1,139 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - HỆ THỐNG THI TRẮC NGHIỆM</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h2 {
+            color: #667eea;
+            font-weight: bold;
+        }
+        .login-header p {
+            color: #666;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            width: 100%;
+        }
+        .btn-login:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <i class="bi bi-journal-check" style="font-size: 3rem; color: #667eea;"></i>
+                    <h2>HỆ THỐNG THI TRẮC NGHIỆM</h2>
+                    <p>Đăng nhập để tiếp tục</p>
+                </div>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form method="post" action="/Login/Login">
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-person"></i> Loại người dùng</label>
+                        <select class="form-select" name="userType" id="userType" required>
+                            <option value="">-- Chọn loại người dùng --</option>
+                            <option value="QuanTri">Quản trị</option>
+                            <option value="GiangVien">Giảng viên</option>
+                            <option value="SinhVien">Sinh viên</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="coSoDiv">
+                        <label class="form-label"><i class="bi bi-building"></i> Cơ sở</label>
+                        <select class="form-select" name="coSo" id="coSo">
+                            <option value="">-- Chọn cơ sở --</option>
+                            <option value="CS1">Cơ sở 1</option>
+                            <option value="CS2">Cơ sở 2</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-person-badge"></i> Tên đăng nhập</label>
+                        <input type="text" class="form-control" name="username" placeholder="Nhập tên đăng nhập" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-lock"></i> Mật khẩu</label>
+                        <input type="password" class="form-control" name="password" placeholder="Nhập mật khẩu" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-login">
+                        <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> 
+                        Sinh viên: MASV là tên đăng nhập | Giảng viên: MAGV là tên đăng nhập
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Ẩn/hiện dropdown Cơ sở dựa vào loại người dùng
+        document.getElementById('userType').addEventListener('change', function() {
+            const coSoDiv = document.getElementById('coSoDiv');
+            const coSoSelect = document.getElementById('coSo');
+            
+            if (this.value === 'QuanTri') {
+                // Nếu chọn Quản trị, có thể ẩn hoặc để tùy chọn
+                coSoDiv.style.display = 'block';
+                coSoSelect.required = false;
+            } else {
+                coSoDiv.style.display = 'block';
+                coSoSelect.required = true;
+            }
+        });
+    </script>
+</body>
+</html>

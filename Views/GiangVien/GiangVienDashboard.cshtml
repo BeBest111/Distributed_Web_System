@@ -1,0 +1,120 @@
+@{
+    ViewData["Title"] = "Dashboard - Giảng viên";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link active" href="/GiangVien"><i class="bi bi-house"></i> Trang chủ</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BoDe"><i class="bi bi-file-earmark-text"></i> Nhập đề</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/DangKyThi"><i class="bi bi-calendar-check"></i> Đăng ký thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BaoCao/BangDiem"><i class="bi bi-table"></i> Bảng điểm</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/MonHoc"><i class="bi bi-book"></i> Môn học</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/KhoaLop"><i class="bi bi-building"></i> Khoa - Lớp</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/SinhVien"><i class="bi bi-people"></i> Sinh viên</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-person-badge"></i> Chào mừng Giảng viên</h2>
+    <hr />
+
+    @if (ViewBag.GiangVien != null && ViewBag.GiangVien.Rows.Count > 0)
+    {
+        var gv = ViewBag.GiangVien.Rows[0];
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="bi bi-person-circle"></i> Thông tin cá nhân</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Mã giảng viên:</strong> @gv["MAGV"]</p>
+                                <p><strong>Họ và tên:</strong> @gv["HO"] @gv["TEN"]</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Khoa:</strong> @gv["MAKH"]</p>
+                                <p><strong>Cơ sở:</strong> @Context.Session.GetString("CoSo")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-file-earmark-text"></i> Nhập đề thi</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý câu hỏi trắc nghiệm cho các môn học</p>
+                    <a href="/BoDe" class="btn btn-light">Truy cập <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-calendar-check"></i> Đăng ký thi</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Đăng ký lịch thi cho các lớp học</p>
+                    <a href="/DangKyThi" class="btn btn-light">Truy cập <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-table"></i> Bảng điểm</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem bảng điểm các lớp đã thi</p>
+                    <a href="/BaoCao/BangDiem" class="btn btn-light">Truy cập <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-info-circle"></i> Hướng dẫn sử dụng</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li><strong>Nhập đề thi:</strong> Tạo các câu hỏi trắc nghiệm cho môn học của bạn</li>
+                        <li><strong>Đăng ký thi:</strong> Đăng ký lịch thi cho lớp (chọn môn, trình độ, số câu, thời gian)</li>
+                        <li><strong>Xem bảng điểm:</strong> Theo dõi kết quả thi của sinh viên</li>
+                    </ol>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-lightbulb"></i> <strong>Lưu ý:</strong> 
+                        Bạn chỉ có thể xem và cập nhật câu hỏi do mình tạo ra.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

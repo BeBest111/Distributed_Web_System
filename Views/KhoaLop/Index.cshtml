@@ -1,0 +1,320 @@
+@{
+    ViewData["Title"] = "Quản lý Khoa - Lớp";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/QuanTri">
+                <i class="bi bi-arrow-left-circle"></i> Quay lại
+            </a>
+            <span class="navbar-text text-white">
+                <i class="bi bi-building"></i> QUẢN LÝ KHOA - LỚP
+            </span>
+            <a href="/Login/Logout" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-right"></i> Đăng xuất
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle"></i> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row">
+            <!-- QUẢN LÝ KHOA -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="bi bi-mortarboard"></i> QUẢN LÝ KHOA</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addKhoaModal">
+                            <i class="bi bi-plus-circle"></i> Thêm khoa
+                        </button>
+
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>Mã khoa</th>
+                                    <th>Tên khoa</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (System.Data.DataRow row in ViewBag.Khoa.Rows)
+                                {
+                                    <tr>
+                                        <td>@row["MAKH"]</td>
+                                        <td>@row["TENKH"]</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning" onclick="editKhoa('@row["MAKH"]', '@row["TENKH"]')">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteKhoa('@row["MAKH"]')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUẢN LÝ LỚP -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="bi bi-people"></i> QUẢN LÝ LỚP</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addLopModal">
+                            <i class="bi bi-plus-circle"></i> Thêm lớp
+                        </button>
+
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-info">
+                                <tr>
+                                    <th>Mã lớp</th>
+                                    <th>Tên lớp</th>
+                                    <th>Khoa</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (System.Data.DataRow row in ViewBag.Lop.Rows)
+                                {
+                                    <tr>
+                                        <td>@row["MALOP"]</td>
+                                        <td>@row["TENLOP"]</td>
+                                        <td>@row["MAKH"]</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning" onclick="editLop('@row["MALOP"]', '@row["TENLOP"]', '@row["MAKH"]')">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteLop('@row["MALOP"]')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm Khoa -->
+    <div class="modal fade" id="addKhoaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="/KhoaLop/InsertKhoa">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">Thêm khoa mới</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Mã khoa</label>
+                            <input type="text" class="form-control" name="maKhoa" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên khoa</label>
+                            <input type="text" class="form-control" name="tenKhoa" required />
+                        </div>
+                        @if (Context.Session.GetString("VaiTro") == "TRUSOCHINH")
+                        {
+                            <div class="mb-3">
+                                <label class="form-label">Cơ sở</label>
+                                <select class="form-select" name="maCS" required>
+                                    <option value="">-- Chọn cơ sở --</option>
+                                    <option value="CS1">Cơ sở 1</option>
+                                    <option value="CS2">Cơ sở 2</option>
+                                </select>
+                            </div>
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-success">Thêm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sửa Khoa -->
+    <div class="modal fade" id="editKhoaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="/KhoaLop/UpdateKhoa">
+                    <div class="modal-header bg-warning">
+                        <h5 class="modal-title">Sửa thông tin khoa</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Mã khoa</label>
+                            <input type="text" class="form-control" id="editMaKhoa" name="maKhoa" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên khoa</label>
+                            <input type="text" class="form-control" id="editTenKhoa" name="tenKhoa" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-warning">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thêm Lớp -->
+    <div class="modal fade" id="addLopModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="/KhoaLop/InsertLop">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">Thêm lớp mới</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Mã lớp</label>
+                            <input type="text" class="form-control" name="maLop" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên lớp</label>
+                            <input type="text" class="form-control" name="tenLop" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Khoa</label>
+                            <select class="form-select" name="maKhoa" required>
+                                <option value="">-- Chọn khoa --</option>
+                                @foreach (System.Data.DataRow row in ViewBag.Khoa.Rows)
+                                {
+                                    <option value="@row["MAKH"]">@row["TENKH"]</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-success">Thêm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sửa Lớp -->
+    <div class="modal fade" id="editLopModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="/KhoaLop/UpdateLop">
+                    <div class="modal-header bg-warning">
+                        <h5 class="modal-title">Sửa thông tin lớp</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Mã lớp</label>
+                            <input type="text" class="form-control" id="editMaLop" name="maLop" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên lớp</label>
+                            <input type="text" class="form-control" id="editTenLop" name="tenLop" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Khoa</label>
+                            <select class="form-select" id="editMaKhoaLop" name="maKhoa" required>
+                                @foreach (System.Data.DataRow row in ViewBag.Khoa.Rows)
+                                {
+                                    <option value="@row["MAKH"]">@row["TENKH"]</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-warning">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function editKhoa(maKhoa, tenKhoa) {
+            document.getElementById('editMaKhoa').value = maKhoa;
+            document.getElementById('editTenKhoa').value = tenKhoa;
+            new bootstrap.Modal(document.getElementById('editKhoaModal')).show();
+        }
+
+        function deleteKhoa(maKhoa) {
+            if (confirm('Bạn có chắc muốn xóa khoa ' + maKhoa + '?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/KhoaLop/DeleteKhoa';
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'maKhoa';
+                input.value = maKhoa;
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function editLop(maLop, tenLop, maKhoa) {
+            document.getElementById('editMaLop').value = maLop;
+            document.getElementById('editTenLop').value = tenLop;
+            document.getElementById('editMaKhoaLop').value = maKhoa;
+            new bootstrap.Modal(document.getElementById('editLopModal')).show();
+        }
+
+        function deleteLop(maLop) {
+            if (confirm('Bạn có chắc muốn xóa lớp ' + maLop + '?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/KhoaLop/DeleteLop';
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'maLop';
+                input.value = maLop;
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+</body>
+</html>

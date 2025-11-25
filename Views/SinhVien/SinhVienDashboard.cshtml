@@ -1,0 +1,110 @@
+@{
+    ViewData["Title"] = "Dashboard - Sinh viên";
+    Layout = "_Layout";
+}
+
+<div class="col-md-2 sidebar">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link active" href="/SinhVien"><i class="bi bi-house"></i> Trang chủ</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/Thi"><i class="bi bi-pencil-square"></i> Thi</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/BaoCao/XemKetQua"><i class="bi bi-file-earmark-text"></i> Xem kết quả</a>
+        </li>
+    </ul>
+</div>
+
+<div class="col-md-10 content">
+    <h2><i class="bi bi-person-circle"></i> Chào mừng Sinh viên</h2>
+    <hr />
+
+    @if (ViewBag.SinhVien != null && ViewBag.SinhVien.Rows.Count > 0)
+    {
+        var sv = ViewBag.SinhVien.Rows[0];
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="bi bi-person-circle"></i> Thông tin cá nhân</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Mã sinh viên:</strong> @sv["MASV"]</p>
+                                <p><strong>Họ và tên:</strong> @sv["HO"] @sv["TEN"]</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Lớp:</strong> @sv["MALOP"]</p>
+                                <p><strong>Ngày sinh:</strong> @Convert.ToDateTime(sv["NGAYSINH"]).ToString("dd/MM/yyyy")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-pencil-square"></i> Thi trắc nghiệm</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Làm bài thi trắc nghiệm cho các môn học</p>
+                    <a href="/Thi" class="btn btn-light btn-lg">
+                        <i class="bi bi-play-circle"></i> Bắt đầu thi
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-file-earmark-text"></i> Xem kết quả</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem lại kết quả các bài thi đã làm</p>
+                    <a href="/BaoCao/XemKetQua" class="btn btn-light btn-lg">
+                        <i class="bi bi-search"></i> Xem kết quả
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-info-circle"></i> Hướng dẫn thi</h5>
+                </div>
+                <div class="card-body">
+                    <h6><strong>Quy trình thi:</strong></h6>
+                    <ol>
+                        <li>Chọn môn học và ngày thi</li>
+                        <li>Hệ thống sẽ tự động lấy thông tin: trình độ, số câu, thời gian</li>
+                        <li>Nhấn "Bắt đầu thi" để làm bài</li>
+                        <li>Chọn đáp án cho mỗi câu hỏi</li>
+                        <li>Nhấn "Nộp bài" khi hoàn thành hoặc hệ thống tự động nộp khi hết giờ</li>
+                        <li>Xem điểm ngay sau khi nộp bài</li>
+                    </ol>
+
+                    <h6 class="mt-3"><strong>Lưu ý:</strong></h6>
+                    <div class="alert alert-warning">
+                        <ul class="mb-0">
+                            <li><i class="bi bi-clock"></i> Thời gian thi được tính ngược, hãy theo dõi đồng hồ</li>
+                            <li><i class="bi bi-check-circle"></i> Bạn có thể thay đổi đáp án trước khi nộp bài</li>
+                            <li><i class="bi bi-exclamation-triangle"></i> Khi hết giờ, hệ thống sẽ tự động nộp bài</li>
+                            <li><i class="bi bi-star"></i> Điểm tối đa là 10, các câu hỏi có điểm bằng nhau</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
